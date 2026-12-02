@@ -92,7 +92,7 @@ export default function TradeFeed() {
                       <td className="px-4 py-3 font-semibold">{t.ticker}</td>
                       <td className="px-4 py-3">
                         <Link
-                          to={`/member/${t.member_id}`}
+                          to={`/app/member/${t.member_id}`}
                           className="text-blue-600 hover:underline"
                         >
                           {t.member_name || '—'}
