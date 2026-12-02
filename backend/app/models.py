@@ -12,6 +12,8 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    JSON,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import relationship
 from app.database import Base
@@ -71,6 +73,25 @@ class Trade(Base):
     def member_name(self) -> Optional[str]:
         """Convenience property for retrieving member name in schemas."""
         return self.member.name if self.member else None
+
+
+class DisclosureCandidate(Base):
+    """Private, unreviewed filing-derived candidate; never shown as a confirmed trade."""
+
+    __tablename__ = "disclosure_candidates"
+    __table_args__ = (UniqueConstraint("source_key", name="uq_disclosure_candidate_source_key"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    source_key = Column(String(64), nullable=False, index=True)
+    chamber = Column(String(16), nullable=False)
+    filing_id = Column(String(64), nullable=False, index=True)
+    member_name = Column(String, nullable=True)
+    filing_date = Column(Date, nullable=True)
+    source_url = Column(Text, nullable=False)
+    payload = Column(JSON, nullable=False)
+    review_status = Column(String(32), nullable=False, default="pending_review", index=True)
+    created_date = Column(DateTime, default=datetime.utcnow)
+    reviewed_date = Column(DateTime, nullable=True)
 
 
 class Company(Base):

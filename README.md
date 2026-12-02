@@ -7,10 +7,11 @@ CapitolLens is a public-data research dashboard for exploring congressional fina
 - FastAPI backend and React/Vite frontend are deployable.
 - Dashboard and CRUD API endpoints are implemented.
 - The ProPublica member importer can persist member profiles when a valid API key is configured.
-- House and Senate discovery scrapers currently report filing metadata; they do **not** populate the trades table.
-- An experimental House PTR PDF parser now extracts candidate rows for review only. It is not connected to the production importer and does not write to the database.
-- The experimental parser has been smoke-tested against five official House PTR PDFs (26 candidate rows total), including stock, ETF, and Treasury-note entries. This is a parser test, not a complete accuracy certification.
-- The dashboard will correctly show zero trades until a verified, legally reviewed trade-import pipeline is completed and run.
+- The House PTR collector downloads recent official filing PDFs and stores parsed candidates in the private `disclosure_candidates` review queue. It does **not** create `Trade` records.
+- House candidates retain the filing ID, source PDF URL, filing date, disclosed amount range, and `pending_review` status. Duplicate candidates are skipped on subsequent runs.
+- The House parser remains experimental. A first live-source batch imported 94 candidates from five PDFs; this is not an accuracy certification and every row requires human review.
+- The Senate scraper still discovers filing metadata only; Senate transaction importing is not enabled.
+- The dashboard's public-facing trade table remains unchanged and correctly shows zero trades until candidates are checked and deliberately approved through a separate workflow.
 - `scripts/seed_data.py` contains demo/test data only. Do not use it as evidence or as production congressional disclosure data.
 
 ## Production database
@@ -65,7 +66,13 @@ python scripts/run_scraper.py --source house
 python scripts/run_scraper.py --source senate
 ```
 
-These commands currently report discovered filing metadata only. They do not populate the trades table. The experimental parser can extract candidate rows from a local House PTR PDF for manual review, but it is not a production importer. A production pipeline would still need broader format coverage, source URL and filing-date provenance, reliable deduplication, validation, and legal review before any Trade rows are inserted.
+The House and Senate discovery commands report filing metadata. For the private House review queue, run:
+
+```bash
+python scripts/import_house_ptrs.py --lookback-days 60 --limit 100
+```
+
+This imports candidates only; it never writes to `trades`. Use `--dry-run` to test without database writes. A macOS LaunchAgent is configured on the development Mac to run this House collector daily at 6:00 a.m. local time. The Mac must be powered on and able to access the network. If it is asleep at the scheduled time, launchd runs the job after wake; if it is shut down, the next run occurs at the next scheduled time. The Senate transaction importer is not enabled.
 
 ## Data sources
 

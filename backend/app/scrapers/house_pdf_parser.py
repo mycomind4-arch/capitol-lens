@@ -56,8 +56,9 @@ def _asset_before(anchor_start: int, previous_end: int, text: str) -> str:
         lines = lines[-3:]
 
     # Ownership metadata belongs to the next row, not the asset description.
-    lines = [line for line in lines if not re.match(r"^(?:F S:|S O:|L:)\s*", line)]
+    lines = [line for line in lines if not re.match(r"^(?:F\s+S:|S\s+O:|L:|D:)\s*", line, re.I)]
     asset = " ".join(lines).strip()
+    asset = re.sub(r"^Date\s+\$200\?\s*", "", asset, flags=re.I)
     return re.sub(r"^\$200\?\s*", "", asset).strip()
 
 
@@ -65,6 +66,8 @@ def parse_house_ptr_pdf(source: str | bytes | Path) -> list[dict[str, Any]]:
     """Extract candidate rows from a digitally-readable House PTR PDF."""
     reader = PdfReader(io.BytesIO(source)) if isinstance(source, bytes) else PdfReader(str(source))
     text = "\n".join(page.extract_text() or "" for page in reader.pages)
+    # Some House PDFs encode table columns with embedded NUL characters.
+    text = text.replace("\x00", "")
 
     name_match = re.search(r"Name:\s*(?:Hon\.\s*)?([^\n]+)", text)
     member_name = name_match.group(1).strip() if name_match else None
