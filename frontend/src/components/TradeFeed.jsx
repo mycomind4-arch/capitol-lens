@@ -7,7 +7,7 @@ export default function TradeFeed() {
   const [trades, setTrades] = useState([])
   const [loading, setLoading] = useState(true)
   const [filters, setFilters] = useState({
-    ticker: '',
+    ticker: new URLSearchParams(window.location.search).get('ticker') || '',
     transaction_type: '',
     member_id: '',
   })
