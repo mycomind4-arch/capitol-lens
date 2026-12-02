@@ -74,7 +74,7 @@ export default function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const submitSearch = (event) => {
     event.preventDefault()
-    window.location.href = '/app/trades'
+    window.location.href = query.trim() ? '/app/trades?ticker=' + encodeURIComponent(query.trim().toUpperCase()) : '/app/trades'
   }
 
   return (
