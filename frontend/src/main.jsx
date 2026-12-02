@@ -7,6 +7,7 @@ import Dashboard from './components/Dashboard.jsx'
 import MemberProfile from './components/MemberProfile.jsx'
 import TradeFeed from './components/TradeFeed.jsx'
 import IntelligenceView from './components/IntelligenceView.jsx'
+import ReviewQueue from './components/ReviewQueue.jsx'
 import './styles/index.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -19,6 +20,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="trades" element={<TradeFeed />} />
           <Route path="member/:memberId" element={<MemberProfile />} />
           <Route path="intelligence" element={<IntelligenceView />} />
+          <Route path="review" element={<ReviewQueue />} />
         </Route>
       </Routes>
     </BrowserRouter>

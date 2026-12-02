@@ -161,6 +161,19 @@ export default function Dashboard() {
         />
       </div>
 
+      <Link to="/app/review" className="block bg-amber-50 border border-amber-200 rounded-xl p-5 hover:bg-amber-100 transition-colors">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <div className="text-sm font-semibold text-amber-900">House disclosure review queue</div>
+            <div className="text-sm text-amber-800 mt-1">Parsed filing candidates awaiting manual verification. These are not confirmed trades.</div>
+          </div>
+          <div className="text-right shrink-0">
+            <div className="text-3xl font-bold text-amber-900 tabular-nums">{stats.pending_review_candidates ?? 0}</div>
+            <div className="text-xs text-amber-700">pending review →</div>
+          </div>
+        </div>
+      </Link>
+
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Recent trades feed */}
         <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm">
@@ -178,7 +191,7 @@ export default function Dashboard() {
               recentTrades.slice(0, 10).map((t) => <TradeRow key={t.id} trade={t} />)
             ) : (
               <div className="py-8 text-center text-sm text-slate-400">
-                No recent trades loaded. Run the seed script to populate data.
+                No confirmed trades yet. Review the imported filing candidates above before adding any here.
               </div>
             )}
           </div>

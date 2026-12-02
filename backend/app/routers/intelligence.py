@@ -24,6 +24,7 @@ from app.models import (
     Member,
     MemberCommittee,
     Trade,
+    DisclosureCandidate,
     Vote,
 )
 
@@ -214,6 +215,7 @@ def get_dashboard(db: Session = Depends(get_db)):
             "total_trades": total_trades,
             "active_alerts": total_alerts,
             "total_members": total_members,
+            "pending_review_candidates": db.query(DisclosureCandidate).filter(DisclosureCandidate.review_status == "pending_review").count(),
             "active_members": db.query(Member.id)
             .join(Trade, Trade.member_id == Member.id)
             .distinct()

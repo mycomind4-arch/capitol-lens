@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import Base, engine
-from app.routers import members, trades, companies, intelligence
+from app.routers import members, trades, companies, intelligence, review
 
 
 @asynccontextmanager
@@ -37,11 +37,13 @@ app.include_router(members.router, prefix="/api")
 app.include_router(trades.router, prefix="/api")
 app.include_router(companies.router, prefix="/api")
 app.include_router(intelligence.router, prefix="/api")
+app.include_router(review.router, prefix="/api")
 
 app.include_router(members.router)
 app.include_router(trades.router)
 app.include_router(companies.router)
 app.include_router(intelligence.router)
+app.include_router(review.router)
 
 
 @app.get("/")

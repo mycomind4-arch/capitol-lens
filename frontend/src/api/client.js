@@ -13,6 +13,9 @@ async function fetchJSON(path, options = {}) {
 
 export const api = {
   getDashboard: () => fetchJSON('/intelligence/dashboard'),
+  getReviewCandidates: (token) => fetchJSON('/review/candidates?status=pending_review&limit=500', {
+    headers: { 'X-Review-Token': token },
+  }),
   getMembers: (params = {}) => {
     const qs = new URLSearchParams(params).toString()
     return fetchJSON(`/members${qs ? `?${qs}` : ''}`)

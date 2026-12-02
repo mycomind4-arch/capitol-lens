@@ -1,5 +1,5 @@
 import { Outlet, NavLink, Link } from 'react-router-dom'
-import { Landmark, TrendingUp, Brain, ArrowLeft, Menu } from 'lucide-react'
+import { Landmark, TrendingUp, Brain, ArrowLeft, Menu, ClipboardCheck } from 'lucide-react'
 
 export default function App() {
   return (
@@ -23,6 +23,9 @@ export default function App() {
               </NavLink>
               <NavLink to="/app/intelligence" className={({ isActive }) => `flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-slate-700 text-white' : 'text-slate-300 hover:bg-slate-800'}`}>
                 <Brain className="w-4 h-4" /><span className="hidden sm:inline">Intelligence</span>
+              </NavLink>
+              <NavLink to="/app/review" className={({ isActive }) => isActive ? 'flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-slate-700 text-white' : 'flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800'}>
+                <ClipboardCheck className="w-4 h-4" /><span className="hidden sm:inline">Review Queue</span>
               </NavLink>
               <Link to="/" className="ml-2 hidden items-center gap-1 rounded-lg px-3 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-white sm:flex"><ArrowLeft className="h-3.5 w-3.5" /> Public site</Link>
             </nav>
