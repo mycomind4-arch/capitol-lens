@@ -8,8 +8,18 @@
   --cap-red: #8b1a1a;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   @apply bg-slate-50 text-slate-900;
+  font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: #d5edb4;
+  color: #172f3d;
 }
 
 /* Scrollbar */

@@ -135,7 +135,7 @@ export default function IntelligenceView() {
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-sm text-slate-800">{a.alert_type}</span>
                     {a.member_name && (
-                      <Link to={`/member/${a.member_id}`} className="text-xs text-blue-600 hover:underline">
+                      <Link to={`/app/member/${a.member_id}`} className="text-xs text-blue-600 hover:underline">
                         {a.member_name}
                       </Link>
                     )}

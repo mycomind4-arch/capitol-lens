@@ -65,7 +65,7 @@ export default function MemberProfile() {
     return (
       <div className="text-center py-12">
         <p className="text-slate-500">Member not found.</p>
-        <Link to="/" className="text-blue-600 text-sm hover:underline mt-2 inline-block">
+        <Link to="/app" className="text-blue-600 text-sm hover:underline mt-2 inline-block">
           ← Back to dashboard
         </Link>
       </div>
