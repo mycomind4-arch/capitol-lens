@@ -35,3 +35,5 @@ frontend/dist/
 
 # Data files (keep structure, not data)
 backend/data/*.db
+.neon
+.env.local

@@ -7,10 +7,15 @@ durable across restarts or redeployments.
 
 import os
 from typing import Generator
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJECT_ROOT = os.path.dirname(BASE_DIR)
+# Load local Neon CLI variables for development; hosted environments use their
+# configured environment variables and take precedence (override=False).
+load_dotenv(os.path.join(PROJECT_ROOT, ".env.local"))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 os.makedirs(DATA_DIR, exist_ok=True)
 
