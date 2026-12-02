@@ -1,60 +1,36 @@
 # CapitolLens — Congressional Financial Intelligence Platform
 
-> Which elected officials are trading what, when, and how does it relate to their government activity?
+CapitolLens is a public-data research dashboard for exploring congressional financial disclosures. It is intended to surface records and patterns for further investigation, not to allege wrongdoing.
 
-CapitolLens aggregates **public financial disclosure data** from Congress, enriches it with market data, and creates intelligence layers that surface potential conflicts of interest — all from publicly available sources.
+## Current implementation status
 
-## What It Does
+- FastAPI backend and React/Vite frontend are deployable.
+- Dashboard and CRUD API endpoints are implemented.
+- The ProPublica member importer can persist member profiles when a valid API key is configured.
+- House and Senate scrapers currently discover filing metadata. They do **not** yet parse filing documents into normalized Trade records or persist those trades.
+- The dashboard will correctly show zero trades until a verified trade-import pipeline is completed and run.
+- `scripts/seed_data.py` contains demo/test data only. Do not use it as evidence or as production congressional disclosure data.
 
-- **Tracks Congressional Trades** — Ingests Periodic Transaction Reports (PTRs) from House and Senate disclosure databases
-- **Enriches with Market Data** — Adds real-time and historical stock prices, company sectors, and market context via yfinance
-- **AI Intelligence Layer** — Detects suspicious trade timing relative to committee activity, scores portfolio exposure by sector, and provides a natural language research interface
-- **Visualization Dashboard** — Bloomberg-terminal-style interface for browsing trades, member portfolios, and investigation graphs
+## Production database
 
-## Architecture
+The backend supports SQLite for local development and PostgreSQL through `DATABASE_URL`.
 
-```
-Data Sources (House/Senate Disclosures, ProPublica, OpenSecrets)
-    │
-    ▼
-Scrapers & Normalization Engine
-    │
-    ▼
-Financial Event Database (SQLite/SQLAlchemy)
-    │
-    ▼
-AI Intelligence Layer
-├── Trade anomaly detection (timing vs committee votes)
-├── Committee exposure scoring
-├── Conflict-of-interest analysis
-└── NL research assistant
-    │
-    ▼
-React Dashboard + REST API (FastAPI)
-```
+For hosted production, configure `DATABASE_URL` to point to a persistent PostgreSQL database. Do not rely on a local SQLite file on an ephemeral hosting filesystem: it can be lost on restart or redeployment.
 
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Backend API | FastAPI + SQLAlchemy + Pydantic |
-| Database | SQLite (swappable for PostgreSQL) |
-| Data Scraping | BeautifulSoup4 + httpx |
-| Market Data | yfinance |
-| AI / NLP | Rule-based scoring + OpenAI API (optional) |
-| Frontend | React + Vite + Recharts + Tailwind CSS |
-
-## Getting Started
-
-### Backend
+Install dependencies:
 
 ```bash
 cd backend
 pip install -r requirements.txt
+```
+
+Run the API:
+
+```bash
 uvicorn app.main:app --reload --port 8000
 ```
 
-### Frontend
+## Frontend
 
 ```bash
 cd frontend
@@ -62,26 +38,44 @@ npm install
 npm run dev
 ```
 
-### Seed Data
+Set `VITE_API_BASE_URL` to the API base URL, including `/api`, before building the frontend. Example:
 
-```bash
-cd scripts
-python seed_data.py
+```text
+VITE_API_BASE_URL=https://your-api-host.example/api
 ```
 
-## Data Sources
+## Importing congressional member profiles
 
-All data is sourced from **publicly available** government databases:
+Set a valid ProPublica Congress API key and configure `DATABASE_URL` to the same persistent database used by the API:
 
-- [House Financial Disclosure](https://disclosures-clerk.house.gov/) — Periodic Transaction Reports
-- [Senate Financial Disclosure](https://efdsearch.senate.gov/) — Annual reports and PTRs
-- [ProPublica Congress API](https://www.propublica.org/data/datasets/congress-api) — Members, votes, bills
-- [OpenSecrets](https://www.opensecrets.org/) — Lobbying and campaign finance data
-- [yfinance](https://github.com/ranaroussi/yfinance) — Stock prices and company data
+```bash
+PROPUBLICA_API_KEY=your_key_here
+CONGRESS_NUMBER=119
+python scripts/run_scraper.py --source propublica
+```
 
-## Key Principle
+The importer upserts member profiles by bioguide ID. It does not fabricate records.
 
-This tool **flags patterns, it does not accuse individuals**. The anomaly detection surfaces statistically interesting timing correlations between trades and legislative activity for further investigation by journalists, researchers, and the public.
+House and Senate scraper checks:
+
+```bash
+python scripts/run_scraper.py --source house
+python scripts/run_scraper.py --source senate
+```
+
+These commands currently report discovered filing metadata only. They do not populate the trades table. A follow-on implementation must parse official filing documents, normalize each transaction, retain source URLs and filing dates, deduplicate records, and only then insert Trade rows.
+
+## Data sources
+
+- [U.S. House Financial Disclosure](https://disclosures-clerk.house.gov/)
+- [U.S. Senate Electronic Financial Disclosures](https://efdsearch.senate.gov/)
+- [ProPublica Congress API](https://www.propublica.org/data/datasets/congress-api)
+- [OpenSecrets API](https://www.opensecrets.org/api/)
+- [yfinance](https://github.com/ranaroussi/yfinance) for market context
+
+## Data integrity
+
+Only verified source records should be presented as actual congressional transactions. Preserve the originating filing URL and disclosure date. Amounts are disclosed in ranges; do not imply exact values. Clearly distinguish missing data from zero activity, and do not treat a timing correlation as evidence of misconduct.
 
 ## License
 
