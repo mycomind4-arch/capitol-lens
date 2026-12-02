@@ -1,4 +1,4 @@
-const API_BASE = '/api'
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 
 async function fetchJSON(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
@@ -12,39 +12,25 @@ async function fetchJSON(path, options = {}) {
 }
 
 export const api = {
-  // Dashboard
   getDashboard: () => fetchJSON('/intelligence/dashboard'),
-
-  // Members
   getMembers: (params = {}) => {
     const qs = new URLSearchParams(params).toString()
     return fetchJSON(`/members${qs ? `?${qs}` : ''}`)
   },
   getMember: (id) => fetchJSON(`/members/${id}`),
-
-  // Trades
   getTrades: (params = {}) => {
     const qs = new URLSearchParams(params).toString()
     return fetchJSON(`/trades${qs ? `?${qs}` : ''}`)
   },
   getRecentTrades: (days = 30) => fetchJSON(`/trades/recent/${days}`),
-
-  // Companies
   getCompanies: () => fetchJSON('/companies'),
   getCompany: (ticker) => fetchJSON(`/companies/${ticker}`),
-
-  // Intelligence
   getAlerts: () => fetchJSON('/intelligence/alerts'),
-  analyzeTiming: (tradeId) =>
-    fetchJSON('/intelligence/analyze-timing', {
-      method: 'POST',
-      body: JSON.stringify({ trade_id: tradeId }),
-    }),
-  getExposure: (memberId) =>
-    fetchJSON(`/intelligence/exposure/${memberId}`, { method: 'POST' }),
-  research: (query) =>
-    fetchJSON('/intelligence/research', {
-      method: 'POST',
-      body: JSON.stringify({ query }),
-    }),
+  analyzeTiming: (tradeId) => fetchJSON('/intelligence/analyze-timing', {
+    method: 'POST', body: JSON.stringify({ trade_id: tradeId }),
+  }),
+  getExposure: (memberId) => fetchJSON(`/intelligence/exposure/${memberId}`, { method: 'POST' }),
+  research: (query) => fetchJSON('/intelligence/research', {
+    method: 'POST', body: JSON.stringify({ query }),
+  }),
 }
