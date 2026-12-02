@@ -52,7 +52,7 @@ function TradeRow({ trade }) {
                trade.transaction_type?.toLowerCase().includes('purchase')
   return (
     <Link
-      to={`/member/${trade.member_id}`}
+      to={`/app/member/${trade.member_id}`}
       className="flex items-center gap-3 py-2.5 px-3 rounded-lg hover:bg-slate-50 transition-colors"
     >
       <div className={`px-2 py-0.5 rounded text-xs font-bold border ${
@@ -169,7 +169,7 @@ export default function Dashboard() {
               <TrendingUp className="w-4 h-4 text-emerald-500" />
               Recent Trades
             </h2>
-            <Link to="/trades" className="text-xs text-blue-600 hover:underline">
+            <Link to="/app/trades" className="text-xs text-blue-600 hover:underline">
               View all →
             </Link>
           </div>
@@ -191,7 +191,7 @@ export default function Dashboard() {
               <AlertTriangle className="w-4 h-4 text-amber-500" />
               Alerts
             </h2>
-            <Link to="/intelligence" className="text-xs text-blue-600 hover:underline">
+            <Link to="/app/intelligence" className="text-xs text-blue-600 hover:underline">
               Details →
             </Link>
           </div>
