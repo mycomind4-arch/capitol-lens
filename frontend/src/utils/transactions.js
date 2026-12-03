@@ -5,10 +5,10 @@ export function getTransactionDisplay(value) {
   const raw = String(value ?? '').trim()
   const normalized = raw.toLowerCase().replace(/[\s_-]+/g, ' ')
 
-  if (/^(purchase|purchased|buy|bought)$/.test(normalized) || normalized.includes('purchase')) {
+  if (/^(p|purchase|purchased|buy|bought)$/.test(normalized) || normalized.includes('purchase')) {
     return { label: 'BUY', side: 'buy', className: 'trade-buy' }
   }
-  if (/^(partial sale|sale|sell|sold)$/.test(normalized) || normalized.includes('sale') || normalized.includes('sell')) {
+  if (/^(s|partial sale|sale|sell|sold)$/.test(normalized) || normalized.includes('sale') || normalized.includes('sell')) {
     return { label: normalized.includes('partial') ? 'PARTIAL SALE' : 'SELL', side: 'sell', className: 'trade-sale' }
   }
   if (normalized === 'exchange' || normalized.includes('exchange')) {
