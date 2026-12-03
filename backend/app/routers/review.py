@@ -1,10 +1,11 @@
 """Private endpoints for the disclosure candidate review queue."""
 import hmac
+import json
 import os
 from datetime import date, datetime
-from typing import Optional
+from typing import Optional, Union
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
+from fastapi import APIRouter, Body, Depends, Header, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -47,10 +48,18 @@ def list_candidates(
 
 @router.post("/approve-all", dependencies=[Depends(require_review_token)])
 def approve_all_candidates(
-    body: dict,
+    body: Union[dict, str] = Body(...),
     db: Session = Depends(get_db),
 ):
     """Promote the exact pending batch to trades after explicit UI confirmation."""
+    # Accept both a JSON object and a JSON-encoded string from browser clients.
+    if isinstance(body, str):
+        try:
+            body = json.loads(body)
+        except json.JSONDecodeError:
+            raise HTTPException(status_code=400, detail="Request body must contain valid JSON.")
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="Request body must be a JSON object.")
     if body.get("confirm") is not True:
         raise HTTPException(status_code=400, detail="Explicit confirmation is required.")
     expected_count = body.get("expected_count")
