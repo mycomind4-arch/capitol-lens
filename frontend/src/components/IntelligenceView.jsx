@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Brain, AlertTriangle, Search, Sparkles, ShieldAlert } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
+import { getTransactionDisplay } from '../utils/transactions'
 
 function scoreClass(score) {
   if (score >= 75) return 'score-high'
@@ -90,18 +91,19 @@ export default function IntelligenceView() {
                 )}
                 {researchResult.trades && researchResult.trades.length > 0 && (
                   <div className="mt-2 space-y-1">
-                    {researchResult.trades.slice(0, 10).map((t, i) => (
-                      <div key={i} className="text-xs text-slate-600 flex items-center gap-2">
+                    {researchResult.trades.slice(0, 10).map((t, i) => {
+                      const transaction = getTransactionDisplay(t.transaction_type)
+                      return <div key={i} className="text-xs text-slate-600 flex items-center gap-2">
                         <span className={`px-1.5 py-0.5 rounded font-bold ${
-                          t.transaction_type?.includes('buy') ? 'trade-buy' : 'trade-sale'
+                          transaction.className
                         }`}>
-                          {t.transaction_type?.includes('buy') ? 'BUY' : 'SELL'}
+                          {transaction.label}
                         </span>
                         <span className="font-semibold">{t.ticker}</span>
                         <span className="text-slate-400">{t.member_name}</span>
                         <span className="text-slate-400">{t.transaction_date}</span>
                       </div>
-                    ))}
+                    })}
                   </div>
                 )}
               </div>

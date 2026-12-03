@@ -22,6 +22,7 @@ import {
   Legend,
 } from 'recharts'
 import { api } from '../api/client'
+import { getTransactionDisplay } from '../utils/transactions'
 
 const SECTOR_COLORS = {
   Defense: '#1e40af',
@@ -48,17 +49,16 @@ function StatCard({ icon: Icon, label, value, sublabel, color = 'text-slate-900'
 }
 
 function TradeRow({ trade }) {
-  const isBuy = trade.transaction_type?.toLowerCase().includes('buy') ||
-               trade.transaction_type?.toLowerCase().includes('purchase')
+  const transaction = getTransactionDisplay(trade.transaction_type)
   return (
     <Link
       to={`/app/member/${trade.member_id}`}
       className="flex items-center gap-3 py-2.5 px-3 rounded-lg hover:bg-slate-50 transition-colors"
     >
       <div className={`px-2 py-0.5 rounded text-xs font-bold border ${
-        isBuy ? 'trade-buy' : 'trade-sale'
+        transaction.className
       }`}>
-        {isBuy ? 'BUY' : 'SELL'}
+        {transaction.label}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">

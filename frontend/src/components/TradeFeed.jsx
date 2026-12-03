@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Search, Filter, TrendingUp, TrendingDown } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
+import { getTransactionDisplay } from '../utils/transactions'
 
 export default function TradeFeed() {
   const [trades, setTrades] = useState([])
@@ -49,7 +50,7 @@ export default function TradeFeed() {
             className="px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white"
           >
             <option value="">All types</option>
-            <option value="buy">Buy</option>
+            <option value="purchase">Purchase</option>
             <option value="sale">Sale</option>
           </select>
         </div>
@@ -78,15 +79,15 @@ export default function TradeFeed() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {trades.map((t) => {
-                  const isBuy = t.transaction_type?.toLowerCase().includes('buy')
+                  const transaction = getTransactionDisplay(t.transaction_type)
                   return (
                     <tr key={t.id} className="hover:bg-slate-50 transition-colors">
                       <td className="px-4 py-3">
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold border ${
-                          isBuy ? 'trade-buy' : 'trade-sale'
+                          transaction.className
                         }`}>
-                          {isBuy ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                          {isBuy ? 'BUY' : 'SELL'}
+                          {transaction.side === 'buy' ? <TrendingUp className="w-3 h-3" /> : transaction.side === 'sell' ? <TrendingDown className="w-3 h-3" /> : null}
+                          {transaction.label}
                         </span>
                       </td>
                       <td className="px-4 py-3 font-semibold">{t.ticker}</td>

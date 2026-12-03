@@ -17,6 +17,7 @@ import {
   Legend,
 } from 'recharts'
 import { api } from '../api/client'
+import { getTransactionDisplay } from '../utils/transactions'
 
 const SECTOR_COLORS = {
   Defense: '#1e40af',
@@ -128,13 +129,13 @@ export default function MemberProfile() {
           <div className="px-3 py-2">
             {trades.length > 0 ? (
               trades.map((t) => {
-                const isBuy = t.transaction_type?.toLowerCase().includes('buy')
+                const transaction = getTransactionDisplay(t.transaction_type)
                 return (
                   <div key={t.id} className="flex items-center gap-3 py-2.5 px-3 rounded-lg hover:bg-slate-50">
                     <div className={`px-2 py-0.5 rounded text-xs font-bold border ${
-                      isBuy ? 'trade-buy' : 'trade-sale'
+                      transaction.className
                     }`}>
-                      {isBuy ? 'BUY' : 'SELL'}
+                      {transaction.label}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="font-semibold text-sm">{t.ticker}</div>
@@ -144,9 +145,9 @@ export default function MemberProfile() {
                       {t.amount_low ? `$${(t.amount_low / 1000).toFixed(0)}k` : '—'}
                       {t.amount_high ? `–$${(t.amount_high / 1000).toFixed(0)}k` : ''}
                     </div>
-                    {isBuy
+                    {transaction.side === 'buy'
                       ? <TrendingUp className="w-4 h-4 text-emerald-500" />
-                      : <TrendingDown className="w-4 h-4 text-rose-500" />}
+                      : transaction.side === 'sell' ? <TrendingDown className="w-4 h-4 text-rose-500" /> : null}
                   </div>
                 )
               })
