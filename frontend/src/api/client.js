@@ -16,6 +16,11 @@ export const api = {
   getReviewCandidates: (token) => fetchJSON('/review/candidates?status=pending_review&limit=500', {
     headers: { 'X-Review-Token': token },
   }),
+  approveAllCandidates: (token, expectedCount) => fetchJSON('/review/approve-all', {
+    method: 'POST',
+    headers: { 'X-Review-Token': token },
+    body: JSON.stringify({ confirm: true, expected_count: expectedCount }),
+  }),
   getMembers: (params = {}) => {
     const qs = new URLSearchParams(params).toString()
     return fetchJSON(`/members${qs ? `?${qs}` : ''}`)
